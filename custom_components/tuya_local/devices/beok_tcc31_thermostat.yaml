@@ -5,7 +5,7 @@ products:
     model: TCC31
 entities:
   - entity: climate
-    translation_key: thermostat
+    translation_only_key: thermostat
     dps:
       - id: 1
         type: boolean
@@ -14,7 +14,15 @@ entities:
           - dps_val: false
             value: "off"
           - dps_val: true
-            value: heat
+            constraint: preset_mode
+            conditions:
+              - dps_val: auto
+                value: auto
+              - dps_val: temporary
+                value: auto
+                hidden: true
+              - dps_val: home
+                value: heat
       - id: 2
         type: integer
         name: temperature
@@ -24,9 +32,16 @@ entities:
           max: 950
         mapping:
           - scale: 10
+            step: 5
+            constraint: temperature_unit
+            conditions:
+              - dps_val: f
+                step: 10
       - id: 3
         type: integer
         name: current_temperature
+        mapping:
+          - scale: 10
       - id: 4
         type: string
         name: preset_mode
@@ -45,6 +60,14 @@ entities:
             value: idle
           - dps_val: "1"
             value: heating
+      - id: 12
+        type: string
+        name: temperature_unit
+        mapping:
+          - dps_val: c
+            value: C
+          - dps_val: f
+            value: F
       - id: 15
         type: integer
         name: max_temperature
@@ -69,6 +92,18 @@ entities:
       - id: 11
         type: bitfield
         name: fault_code
+  - entity: binary_sensor
+    class: window
+    dps:
+      - id: 107
+        type: string
+        name: sensor
+        optional: true
+        mapping:
+          - dps_val: opened
+            value: true
+          - dps_val: closed
+            value: false
   - entity: select
     translation_key: temperature_unit
     category: config
@@ -107,20 +142,11 @@ entities:
           max: 99
         mapping:
           - scale: 10
-  - entity: text
-    translation_key: schedule
-    category: config
-    hidden: true
-    dps:
-      - id: 28
-        type: base64
-        optional: true
-        name: value
   - entity: number
     name: Temperature hysteresis
     category: config
     class: temperature_delta
-    icon: "mdi:arrow-collapse-vertical"
+    icon: "mdi:thermometer-plus"
     dps:
       - id: 101
         type: integer
@@ -133,7 +159,7 @@ entities:
           - scale: 10
             step: 5
   - entity: number
-    name: Temperature limit
+    name: External temperature limit
     category: config
     class: temperature
     icon: "mdi:arrow-collapse-up"
@@ -152,43 +178,14 @@ entities:
       - id: 103
         type: boolean
         name: switch
-  - entity: button
-    translation_key: factory_reset
-    category: config
-    hidden: true
-    dps:
-      - id: 104
-        type: boolean
-        optional: true
-        name: button
-  - entity: text
-    name: Night settings
-    category: config
-    icon: "mdi:sleep"
-    hidden: true
-    dps:
-      - id: 105
-        type: base64
-        optional: true
-        name: value
   - entity: switch
     name: Open window detection
     category: config
+    icon: "mdi:window-open-variant"
     dps:
       - id: 106
         type: boolean
         name: switch
-  - entity: binary_sensor
-    class: window
-    category: diagnostic
-    dps:
-      - id: 107
-        type: boolean
-        optional: true
-        name: sensor
-      - id: 106
-        type: boolean
-        name: available
   - entity: switch
     translation_key: sound
     category: config
@@ -197,9 +194,9 @@ entities:
         type: boolean
         name: switch
   - entity: select
-    name: Sensor
-    icon: "mdi:thermometer-probe"
+    name: Sensor selection
     category: config
+    icon: "mdi:home-thermometer"
     dps:
       - id: 110
         type: string
@@ -212,26 +209,9 @@ entities:
           - dps_val: "3"
             value: Both
   - entity: switch
-    translation_key: sleep
+    translation_key: night_mode
     category: config
     dps:
       - id: 111
         type: boolean
         name: switch
-  - entity: text
-    translation_key: sleep_settings
-    category: config
-    hidden: true
-    dps:
-      - id: 112
-        type: base64
-        optional: true
-        name: value
-  - entity: button
-    name: Wake up
-    category: config
-    dps:
-      - id: 113
-        type: boolean
-        optional: true
-        name: button
